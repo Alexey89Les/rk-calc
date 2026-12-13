@@ -1108,3 +1108,19 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 </script>
 </body>
 </html>
+<script>
+  // Добавляем настройки для iPhone и манифест автоматически
+  const pwaTags = `
+    <link rel="manifest" href="./manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Калькулятор РК">
+    <link rel="apple-touch-icon" href="./icon.png">
+  `;
+  document.head.insertAdjacentHTML('beforeend', pwaTags);
+
+  // Включаем офлайн-режим (Service Worker)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
