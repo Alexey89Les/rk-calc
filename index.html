@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Калькулятор РК — финальная версия</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--card2:#263349;--b:#334155;--t:#f1f5f9;--m:#94a3b8;--ac:#38bdf8;--ok:#22c55e;--wn:#f59e0b;--er:#ef4444}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--t);padding:10px 10px 70px}
+  .wrap{max-width:600px;margin:0 auto}
+  .sticky{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0f172a 85%,rgba(15,23,42,.92));padding-bottom:8px;margin-bottom:8px}
+  .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#162238;border:1.5px solid var(--ac);border-radius:14px;padding:10px}
+  .res-box{text-align:center;padding:4px}
+  .res-box:first-child{border-right:1px solid var(--b)}
+  .rl{font-size:.7rem;color:var(--m);text-transform:uppercase}
+  .rv{font-size:1.85rem;font-weight:800;color:var(--ac);line-height:1.15;margin:2px 0}
+  .rv2{font-size:1.85rem;font-weight:800;color:#4ade80;line-height:1.15;margin:2px 0}
+  .rs{font-size:.75rem;color:#cbd5e1}
+  .meta-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;background:var(--card);border:1px solid var(--b);border-radius:10px;padding:7px 10px;margin-top:6px;font-size:.78rem}
+  .meta-bar b{color:var(--ac)}
+  .tabs{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px}
+  .tab{flex:1 1 calc(25% - 3px);min-width:70px;background:var(--card);color:var(--m);border:1px solid var(--b);padding:8px 1px;border-radius:10px;font-weight:700;font-size:.68rem;cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tab.active{background:var(--ac);color:#082f49;border-color:var(--ac)}
+  .card{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:10px}
+  .card h2{margin:0 0 10px;font-size:.95rem;color:var(--ac);display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .f{margin-bottom:10px}.f:last-child{margin-bottom:0}
+  label{display:flex;justify-content:space-between;font-size:.78rem;color:var(--m);margin-bottom:4px}
+  select,input[type=number],input[type=text]{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:10px;padding:10px;font-size:.95rem;width:100%}
+  input:disabled{opacity:.7;cursor:not-allowed}
+  .step-row{display:grid;grid-template-columns:46px 1fr 46px;gap:6px;align-items:center}
+  .sbtn{background:var(--card2);color:var(--t);border:1px solid var(--b);border-radius:10px;height:42px;font-size:1.3rem;font-weight:700;cursor:pointer}
+  .sbtn:active{background:var(--ac);color:#082f49}
+  .step-row input{text-align:center;font-weight:700;font-size:1.05rem;height:42px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{background:var(--card2);color:#cbd5e1;border:1px solid var(--b);border-radius:8px;padding:8px 12px;font-size:.85rem;font-weight:700;cursor:pointer;flex:1;text-align:center;min-width:50px}
+  .chip:active,.chip.sel{background:var(--ac);color:#082f49;border-color:var(--ac)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .st{padding:8px 10px;border-radius:9px;font-size:.8rem;margin-top:8px;border:1px solid transparent}
+  .ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.4);color:#86efac}
+  .wn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4);color:#fcd34d}
+  .er{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.45);color:#fca5a5}
+  .btn{background:var(--ac);color:#082f49;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:.9rem;cursor:pointer;width:100%}
+  .btn2{background:var(--card2);color:var(--t);border:1px solid var(--b)}
+  .btn3{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+  .brow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .hidden{display:none!important}
+  .hint{font-size:.73rem;color:var(--m);margin-top:3px;line-height:1.35}
+  .toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#86efac;border:1px solid #22c55e;padding:10px 16px;border-radius:10px;font-size:.85rem;font-weight:600;z-index:99;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+  .help-sec{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--b)}.help-sec:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .help-sec h3{margin:0 0 6px;font-size:.88rem;color:#f8fafc}.help-sec p,.help-sec ul{margin:0 0 6px;font-size:.8rem;line-height:1.45;color:#cbd5e1}.help-sec ul{padding-left:18px}.help-sec li{margin-bottom:4px}
+  .exp-res{background:var(--bg);border:1px solid var(--ac);border-radius:10px;padding:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .exp-res b{font-size:1.25rem;color:var(--ac)}
+  .jrow{background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.78rem}
+  .warn{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fcd34d;padding:8px 10px;border-radius:8px;font-size:.78rem;margin-top:8px}
+  .presets{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px}
+  .preset-btn{background:#1e293b;color:#94a3b8;border:1px solid #334155;padding:6px 10px;border-radius:8px;font-size:.8rem;font-weight:700;white-space:nowrap;cursor:pointer}
+  .preset-btn:active{background:#38bdf8;color:#082f49;border-color:#38bdf8}
+  .d-slider{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;border:none;padding:0;margin:6px 0;outline:none;cursor:pointer}
+  .d-slider::-webkit-slider-runnable-track{height:14px;background:linear-gradient(90deg,#ef4444 0%,#f59e0b 22%,#22c55e 35%,#22c55e 68%,#f59e0b 82%,#ef4444 100%);border-radius:7px;border:1px solid #334155}
+  .d-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;background:#fff;border:3px solid #38bdf8;border-radius:50%;margin-top:-7px;box-shadow:0 0 8px rgba(0,0,0,.8)}
+  .d-big{font-size:2.2rem;font-weight:800;color:var(--ac);text-align:center;margin:4px 0}
+  .d-sub{font-size:.75rem;color:var(--m);text-align:center;margin-bottom:6px}
+  .svg-box{background:#0f172a;border:1px solid var(--b);border-radius:10px;padding:10px;margin-top:10px;overflow-x:auto}
+  .svg-box svg{display:block;width:100%;height:auto}
+  .cal-row,.dev-row{background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:10px;margin-bottom:6px;font-size:.8rem}
+  .cal-row.active{border-color:var(--ac);background:rgba(56,189,248,.08)}
+  .min-input{width:70px!important;display:inline-block!important;padding:4px 8px!important;font-size:.85rem!important;height:auto!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sticky">
+    <div class="res-grid">
+      <div class="res-box"><div class="rl">Пульт RayCraft</div><div class="rv" id="outMin">—</div><div class="rs" id="outTimerSec">Таймер: —</div></div>
+      <div class="res-box"><div class="rl">Реальное (РПД/Арина)</div><div class="rv2" id="outSec">—</div><div class="rs" id="outDose">ИД-02: —</div></div>
+    </div>
+    <div class="meta-bar">
+      <span>S_рад: <b id="mSrad">—</b></span>
+      <span>F: <b id="mFoc">—</b></span>
+      <span>f_min: <b id="mFmin">—</b></span>
+      <span>Усил: <b id="mReinf">—</b></span>
+      <span>D_шва: <b id="mTargetD">—</b></span>
+      <span>Кал: <b id="mCal">—</b></span>
+      <span>Поправка: <b id="mTempFix">—</b></span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab active" id="t-calc">Расчёт</button>
+    <button type="button" class="tab" id="t-dose">Дозиметр</button>
+    <button type="button" class="tab" id="t-film">Плёнка</button>
+    <button type="button" class="tab" id="t-joints">Стыки</button>
+    <button type="button" class="tab" id="t-calibr">Калибровка</button>
+    <button type="button" class="tab" id="t-dev">Аппараты</button>
+    <button type="button" class="tab" id="t-help">Справка</button>
+  </div>
+
+  <div id="p-calc">
+    <div class="presets" id="presetsRow">
+      <button type="button" class="preset-btn" data-p="219-8">219×8</button>
+      <button type="button" class="preset-btn" data-p="159-6">159×6</button>
+      <button type="button" class="preset-btn" data-p="325-8">325×8</button>
+      <button type="button" class="preset-btn" data-p="720-8">720×8</button>
+      <button type="button" class="preset-btn" data-p="rvs-10">РВС 10</button>
+    </div>
+
+    <div class="card">
+      <h2>1. Аппарат и режим</h2>
+      <div class="f"><label>Аппарат</label><select id="devSel"></select></div>
+      <div class="g2">
+        <div class="f"><label>кВ</label><div class="step-row"><button type="button" class="sbtn" data-d="-5" data-t="kvNum">−</button><input type="number" id="kvNum" value="200" step="5"><button type="button" class="sbtn" data-d="5" data-t="kvNum">+</button></div></div>
+        <div class="f"><label>мА</label><div class="step-row"><button type="button" class="sbtn" data-d="-0.5" data-t="maNum">−</button><input type="number" id="maNum" value="5" step="0.5"><button type="button" class="sbtn" data-d="0.5" data-t="maNum">+</button></div></div>
+      </div>
+      <div class="g2" style="margin-top:10px">
+        <div class="f"><label>Плёнка</label><select id="filmSel"><option value="ix100" selected>IX100</option><option value="d7">D7</option><option value="f8">F8</option><option value="r8f">Р8Ф</option><option value="ix80">IX80</option></select></div>
+        <div class="f"><label>Экраны</label><select id="scrSel"><option value="pb" selected>Pb</option><option value="rcf">РЦФ</option><option value="smp1">СМП-1</option><option value="smp2">СМП-2</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Объект и фокус</h2>
+      <div class="f"><label>Схема</label><select id="schSel"><option value="1w">Лист / 1 стенка</option><option value="2w_close" selected>Труба 2 стенки (вплотную)</option><option value="2w_man">Труба 2 стенки (заданный F)</option><option value="pan_in">Панорама</option></select></div>
+      <div class="f" id="diaBox"><label>Диаметр D (мм)</label><div class="step-row"><button type="button" class="sbtn" data-d="-10" data-t="diaNum">−</button><input type="number" id="diaNum" value="720" step="1"><button type="button" class="sbtn" data-d="10" data-t="diaNum">+</button></div></div>
+      <div class="g2">
+        <div class="f"><label>Толщина стенки S (мм)</label><div class="step-row"><button type="button" class="sbtn" data-d="-0.5" data-t="s1Num">−</button><input type="number" id="s1Num" value="8" step="0.5"><button type="button" class="sbtn" data-d="0.5" data-t="s1Num">+</button></div></div>
+        <div class="f hidden" id="focBox"><label>Фокус F (мм)</label><div class="step-row"><button type="button" class="sbtn" data-d="-20" data-t="focNum">−</button><input type="number" id="focNum" value="600" step="10"><button type="button" class="sbtn" data-d="20" data-t="focNum">+</button></div></div>
+      </div>
+      <div id="stFoc" class="st ok">✓ Фокус в норме</div>
+    </div>
+
+    <div class="card">
+      <h2>3. Целевая плотность ШВА (D)</h2>
+      <div class="d-big" id="targetDBig">2.25</div>
+      <div class="d-sub">плотность шва (D)</div>
+      <div class="chips" id="dChipsRow">
+        <button type="button" class="chip" data-d="2.0">2.0</button>
+        <button type="button" class="chip" data-d="2.3">2.3</button>
+        <button type="button" class="chip" data-d="2.5">2.5</button>
+        <button type="button" class="chip" data-d="2.7">2.7</button>
+        <button type="button" class="chip" data-d="3.0">3.0</button>
+      </div>
+      <div style="margin-top:10px"><input type="range" class="d-slider" id="targetDRange" min="1.5" max="4.0" step="0.05" value="2.25"></div>
+    </div>
+
+    <div class="card">
+      <h2>4. Проверка околошовной зоны</h2>
+      <div class="exp-res" style="margin-top:0"><div><div class="rl">D околошовной (расчёт)</div><div id="dOkoloVal" style="font-size:1.25rem;font-weight:700;margin-top:3px">—</div></div><b id="dOkoloLabel" style="font-size:1rem">—</b></div>
+      <div id="stOkolo" class="st ok" style="margin-top:8px">—</div>
+      <div style="margin-top:12px">
+        <label>Проверить другое время (сек)</label>
+        <input type="number" id="chkTime" value="120" step="1">
+        <div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="btn btn2" id="resetChkBtn" style="padding:6px">↺ Взять расчётное</button></div>
+        <div id="stChk" class="st ok" style="margin-top:8px">—</div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:#f59e0b">
+      <h2>🔧 Подгонка по снимку</h2>
+      <div class="hint" style="margin-bottom:8px">Если снимок получился светлым или тёмным — введи, сколько бил, какая плотность вышла и какая нужна. Программа пересчитает время.</div>
+      <div class="g2">
+        <div class="f"><label>Было время (сек)</label><input type="number" id="fitT1" value="67" step="1"><div class="hint" style="margin-top:4px">или <input type="number" id="fitT1Min" class="min-input" placeholder="мин" step="0.1"> мин</div></div>
+        <div class="f"><label>Была плотность D1</label><input type="number" id="fitD1" value="1.5" step="0.05"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>Хотим плотность D2</label><input type="number" id="fitD2" value="2.3" step="0.05"></div>
+        <div class="f"><label>γ (по плёнке)</label><input type="number" id="fitGamma" value="3.85" step="0.01" disabled></div>
+      </div>
+      <div class="exp-res" style="margin-top:10px"><div><div class="rl">Нужное время</div><div id="fitResT2" style="font-size:1.25rem;font-weight:700;color:#fcd34d">—</div></div><b id="fitResLabel" style="color:#fcd34d">—</b></div>
+      <div class="brow">
+        <button type="button" class="btn btn2" id="fitTempBtn">↺ Применить временно</button>
+        <button type="button" class="btn" id="fitSaveBtn">💾 Сохранить в калибровку</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="p-dose" class="hidden">
+    <div class="card">
+      <h2>🧪 Замер по ИД-02 (на усилении шва)</h2>
+      <div class="f"><label>Схема замера</label><select id="dSchSel"><option value="1w">Лист (1 стенка)</option><option value="2w" selected>Труба (2 стенки)</option><option value="1w_tube">Труба (1 стенка)</option></select></div>
+      <div class="g2">
+        <div class="f" id="dDiaBox"><label>Диаметр D (мм)</label><input type="number" id="dDia" value="273" step="1"></div>
+        <div class="f"><label>S стенки (мм)</label><input type="number" id="dThick" value="8" step="0.5"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>кВ замера</label><input type="number" id="dKv" value="200" step="5"></div>
+        <div class="f"><label>мА замера</label><input type="number" id="dMa" value="5" step="0.5"></div>
+      </div>
+      <div class="f hidden" id="dFocBox"><label>Фокус F (мм)</label><input type="number" id="dFoc" value="230" step="10"></div>
+      <div class="g2">
+        <div class="f"><label>Время (сек)</label><input type="number" id="dTime" value="12" step="0.1"><div class="hint" style="margin-top:4px">или <input type="number" id="dTimeMin" class="min-input" placeholder="мин" step="0.1"> мин</div></div>
+        <div class="f"><label>Показание (мР)</label><input type="number" id="dMr" value="110" step="1"></div>
+      </div>
+      <div class="exp-res"><div><div class="rl">Мощность дозы R (замер)</div><div id="dInfo">—</div></div><b id="dNeedInfo">—</b></div>
+      <div class="exp-res" style="margin-top:8px"><div><div class="rl">R к условиям расчёта</div><div id="dRaschInfo">—</div></div><b id="dNeedTimeRasch">—</b></div>
+      <div class="hint" id="dSradInfo" style="margin-top:6px">—</div>
+      <div class="brow"><button type="button" class="btn" id="saveDoseBtn">💾 Запомнить</button><button type="button" class="btn btn2" id="clearDoseInput">Очистить</button></div>
+      <div class="brow"><button type="button" class="btn" id="applyDoseBtn">📌 Применить к аппарату</button></div>
+    </div>
+
+    <div class="card" style="border-color:#f59e0b">
+      <h2>📉 Пересчёт по факту</h2>
+      <div class="g2">
+        <div class="f"><label>Было время (сек)</label><input type="number" id="factT1" value="72" step="1"><div class="hint" style="margin-top:4px">или <input type="number" id="factT1Min" class="min-input" placeholder="мин" step="0.1"> мин</div></div>
+        <div class="f"><label>Была плотность D1</label><input type="number" id="factD1" value="3.0" step="0.1"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>Хотим плотность D2</label><input type="number" id="factD2" value="2.5" step="0.1"></div>
+        <div class="f"><label>γ (контрастность)</label><input type="number" id="factGamma" value="4.8" step="0.1" disabled></div>
+      </div>
+      <div class="exp-res"><div><div class="rl">Новое время</div><div id="factResT2" style="font-size:1.25rem;font-weight:700;color:#fcd34d">—</div></div><b id="factResLabel" style="color:#fcd34d">—</b></div>
+    </div>
+
+    <div class="card"><h2>Сохранённые замеры</h2><div id="doseList"></div></div>
+  </div>
+
+  <div id="p-film" class="hidden">
+    <div class="card">
+      <h2>🎞️ Плёнка по ГОСТ 7512-82</h2>
+      <div class="g2">
+        <div class="f"><label>Аппарат</label><select id="filmDevSel" disabled style="opacity:.7"></select></div>
+        <div class="f"><label>Фокус F, мм</label><input type="number" id="filmFoc" disabled style="opacity:.7"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>Диаметр D, мм</label><input type="number" id="filmDia" disabled style="opacity:.7"></div>
+        <div class="f"><label>Толщина S, мм</label><input type="number" id="filmS" disabled style="opacity:.7"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>Плёнка (длина), мм</label><input type="number" id="filmHave" value="300" step="10" min="10"></div>
+        <div class="f"><label>Мин. нахлёст, мм</label><input type="number" id="filmOverlap" value="20" step="5" min="0"></div>
+      </div>
+      <div class="card" style="background:rgba(56,189,248,.05);border-color:var(--ac);margin-top:10px;margin-bottom:0">
+        <h2 style="font-size:.85rem;margin-bottom:6px">📐 Проверка угла пучка</h2>
+        <div class="exp-res" style="margin-top:0"><div><div class="rl">Требуемый угол</div><div id="filmReqAngle">—</div></div><b id="filmReqAngleVal">—</b></div>
+        <div class="exp-res" style="margin-top:8px"><div><div class="rl">Угол аппарата</div><div id="filmActualAngle">—</div></div><b id="filmActualAngleVal">—</b></div>
+        <div class="exp-res" style="margin-top:8px"><div><div class="rl">Макс. длина плёнки</div><div id="filmMaxLen">—</div></div><b id="filmMaxLenVal">—</b></div>
+        <div id="filmAngleWarn" class="warn hidden" style="margin-top:8px;line-height:1.4"></div>
+      </div>
+      <div class="card" style="background:rgba(56,189,248,.05);border-color:var(--ac);margin-top:10px;margin-bottom:0">
+        <h2 style="font-size:.85rem;margin-bottom:6px">📋 Раскладка по снимкам</h2>
+        <div id="filmLayoutText" style="font-size:.8rem;line-height:1.5;color:#cbd5e1">—</div>
+      </div>
+      <div class="exp-res" style="margin-top:10px"><div><div class="rl">Длина окружности</div><div id="filmCirc">—</div></div><b id="filmCircVal">—</b></div>
+      <div class="exp-res" style="margin-top:8px"><div><div class="rl">По таблице ГОСТ</div><div id="filmGost">—</div></div><b id="filmGostShots">—</b></div>
+      <div class="exp-res" style="margin-top:8px"><div><div class="rl">Нужно снимков</div><div id="filmShotsNeed">—</div></div><b id="filmShotsNeedVal">—</b></div>
+      <div id="filmSt" class="st ok" style="margin-top:10px"></div>
+      <div class="svg-box"><div id="filmSvg"></div></div>
+    </div>
+  </div>
+
+  <div id="p-joints" class="card hidden">
+    <h2>Сохранённые стыки</h2>
+    <div class="hint" style="margin-bottom:8px">Сохраняй конкретные стыки вместе с их геометрией. Общая калибровка аппарата при этом не меняется.</div>
+    <div id="jointsList"></div>
+    <div class="brow" style="margin-top:12px">
+      <button type="button" class="btn" id="saveJointBtn">💾 Запомнить текущий стык</button>
+      <button type="button" class="btn btn3" id="clearJointsBtn">Очистить все</button>
+    </div>
+    <div id="saveBox" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--b)">
+      <label>Название стыка:</label>
+      <input type="text" id="jName" placeholder="Напр. 325×8 корень усиленный">
+      <div class="brow"><button type="button" class="btn" id="confirmSaveJoint">Сохранить</button><button type="button" class="btn btn2" id="cancelSaveJoint">Отмена</button></div>
+    </div>
+  </div>
+
+  <div id="p-calibr" class="hidden">
+    <div class="card">
+      <h2>🎯 Калибровка аппарата</h2>
+      <div class="hint" style="margin-bottom:8px">Настраивает поправочный коэффициент для выбранного аппарата под все диаметры.</div>
+      <div class="f"><label>Аппарат</label><select id="calDevSel"></select></div>
+      <div class="f" style="margin-top:10px"><label>Схема контрольного снимка</label><select id="calSch"><option value="1w">1 стенка</option><option value="2w_close" selected>2 стенки (вплотную)</option><option value="2w_man">2 стенки (заданный F)</option><option value="pan_in">Панорама</option></select></div>
+      <div class="g2">
+        <div class="f" id="calDiaBox"><label>Диаметр D (мм)</label><input type="number" id="calDia" value="325" step="1"></div>
+        <div class="f" id="calFocBox" style="display:none"><label>Фокус F (мм)</label><input type="number" id="calFoc" value="600" step="10"></div>
+        <div class="f"><label>Толщина S (мм)</label><input type="number" id="calThick" value="8" step="0.5"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>кВ</label><input type="number" id="calKv" value="200" step="5"></div>
+        <div class="f"><label>мА</label><input type="number" id="calMa" value="5" step="0.5"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>Факт. время (сек) *</label><input type="number" id="calTime" value="67" step="1"><div class="hint" style="margin-top:4px">или <input type="number" id="calTimeMin" class="min-input" placeholder="мин" step="0.1"> мин</div></div>
+        <div class="f"><label>D шва *</label><input type="number" id="calDshov" value="2.07" step="0.01"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>D эталона 2 мм</label><input type="number" id="calD2" value="2.39" step="0.01"></div>
+        <div class="f"><label>D эталона 4 мм</label><input type="number" id="calD4" value="1.80" step="0.01"></div>
+      </div>
+      <div class="f"><label>D околошовной (опционально)</label><input type="number" id="calDokolo" value="2.81" step="0.01"></div>
+      <div class="brow" style="margin-top:15px"><button type="button" class="btn" id="applyCal">Калибровать аппарат</button></div>
+    </div>
+    <div class="card" id="calResultBox" style="display:none">
+      <h2>📊 Результат калибровки</h2>
+      <div class="exp-res"><div><div class="rl">Целевая D шва</div></div><b id="resTargetDShov">—</b></div>
+      <div class="exp-res" style="margin-top:8px"><div><div class="rl">Расчётное усиление шва</div></div><b id="resShovThickVal">—</b></div>
+      <div class="exp-res" style="margin-top:8px"><div><div class="rl">Коэффициент аппарата</div></div><b id="resNewCal">—</b></div>
+      <div id="calStNorm" class="st ok">—</div>
+    </div>
+    <div class="card">
+      <h2>Откалиброванные аппараты</h2>
+      <div id="calList"></div>
+      <div class="brow" style="margin-top:12px"><button type="button" class="btn btn3" id="clearAllCalBtn">Сбросить все калибровки</button></div>
+    </div>
+  </div>
+
+  <div id="p-dev" class="hidden">
+    <div class="card"><h2>🔧 Мои аппараты</h2><div id="devList"></div></div>
+    <div class="card">
+      <h2>➕ Добавить аппарат</h2>
+      <div class="f"><label>Название</label><input type="text" id="nName" placeholder="Напр. RayCraft 200"></div>
+      <div class="g2">
+        <div class="f"><label>Тип</label><select id="nType"><option value="dir">Постоянник</option><option value="imp">Импульсный</option></select></div>
+        <div class="f"><label>Пятно (мм)</label><input type="number" id="nSpot" value="2.5" step="0.1" placeholder="напр. 2.5"></div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>кВ (паспорт)</label><input type="number" id="nKv" value="250" step="5"></div>
+        <div class="f"><label>мА (паспорт)</label><input type="number" id="nMa" value="5" step="0.5"></div>
+      </div>
+      <div class="g2">
+        <div class="f">
+          <label>Вылет (out, мм)</label>
+          <input type="number" id="nOut" value="70" step="5" placeholder="напр. 70">
+          <div class="hint">Обычно 55–75 мм. Для схемы «вплотную» прибавляется к диаметру.</div>
+        </div>
+        <div class="f">
+          <label>Угол пучка (°)</label>
+          <input type="number" id="nAngle" value="40" step="1" placeholder="напр. 40">
+          <div class="hint">Стандарт 40° (у некоторых 60°). Влияет на проверку плёнки.</div>
+        </div>
+      </div>
+      <div class="brow"><button type="button" class="btn" id="addDevBtn">Добавить</button><button type="button" class="btn btn2" id="resetDevBtn">Сбросить</button></div>
+    </div>
+
+    <div class="card" style="border-color:#22c55e">
+      <h2>💾 Резервная копия данных</h2>
+      <div class="hint" style="margin-bottom:8px">Все данные (аппараты, калибровки, стыки, замеры) хранятся в памяти браузера. Если почистить кэш или открыть в инкогнито — они пропадут. Сохрани файл-копию в память телефона, чтобы потом восстановить.</div>
+      <div class="brow">
+        <button type="button" class="btn" id="exportBtn">📤 Сохранить копию</button>
+        <button type="button" class="btn btn2" id="importBtn">📥 Загрузить из файла</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      <div class="hint" style="margin-top:8px">На телефоне файл попадёт в «Загрузки». Если нужно — перекинь его в облако или на флешку.</div>
+      <div id="backupInfo" class="hint" style="margin-top:6px;color:#fcd34d">—</div>
+    </div>
+  </div>
+
+  <div id="p-help" class="card hidden">
+    <h2>📖 Инструкция</h2>
+
+    <div class="help-sec">
+      <h3>1. Вкладка «Расчёт» — основной экран</h3>
+      <p>Здесь ты считаешь время просветки.</p>
+      <ul>
+        <li>Выбери <b>аппарат</b>. Если его нет в списке, зайди в «Аппараты» и добавь.</li>
+        <li>Поставь <b>кВ и мА</b> — как на пульте.</li>
+        <li>Выбери <b>плёнку</b> и <b>экраны</b> — что реально кладёшь в кассету.</li>
+        <li>Выбери <b>схему</b>: лист или труба. Если труба — введи диаметр и толщину стенки.</li>
+        <li>Выбери <b>плотность шва (D)</b>. Обычно 2.25–2.5.</li>
+        <li><b>Смотри наверх:</b> там время для пульта и доза для дозиметра.</li>
+        <li>Блок «Околошовная зона» покажет, не пересветится ли металл рядом со швом.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3>2. Вкладка «Дозиметр» — замер по ИД-02</h3>
+      <p>Когда замерил реальную дозу на объекте.</p>
+      <ul>
+        <li>Выбери <b>схему замера</b> (лист / труба 2 стенки / труба 1 стенка).</li>
+        <li>Введи <b>диаметр, толщину, кВ и мА</b> — при которых делал замер.</li>
+        <li>Введи <b>время</b> (можно в секундах или минутах) и <b>показание ИД-02 в мР</b>.</li>
+        <li>Нажми <b>«Применить к аппарату»</b> — программа пересчитает коэффициент под твой реальный аппарат.</li>
+        <li>Кнопка <b>«Запомнить»</b> сохраняет замер. Потом его можно вернуть кнопкой «Подставить».</li>
+        <li>Блок <b>«Пересчёт по факту»</b> — если снимок получился тёмным, введи «было D=3.0, хочу 2.5» и программа скажет, сколько бить в следующий раз.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3>3. Вкладка «Плёнка» — раскладка и угол пучка</h3>
+      <p>Помогает понять, как намотать плёнку и хватит ли угла аппарата.</p>
+      <ul>
+        <li>Введи <b>длину плёнки</b> и <b>нахлёст</b> (по ГОСТу — не меньше 20 мм).</li>
+        <li>Программа скажет, сколько нужно снимков и какие <b>координаты плёнки</b> на каждом снимке (например, «Снимок 1 — координаты плёнки на снимке: 0–280 мм»).</li>
+        <li>Блок <b>«Проверка угла пучка»</b> предупредит, если плёнка длиннее, чем может засветить аппарат на этом фокусе. Тогда края будут <b>белыми</b> (недодержанными).</li>
+        <li>Внизу схема: где и как лягут снимки на окружности трубы.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3>4. Вкладка «Стыки» — сохранение настроек</h3>
+      <p>Чтобы не вводить одно и то же каждый раз.</p>
+      <ul>
+        <li>Настроил расчёт под конкретный стык — нажми <b>«Запомнить текущий стык»</b>.</li>
+        <li>Дай ему понятное имя (например, «РВС 3 пояс, 325×8»).</li>
+        <li>В следующий раз открой эту вкладку и нажми <b>«Загрузить»</b> — все параметры вернутся.</li>
+        <li><b>Калибровка аппарата при этом НЕ сбрасывается.</b> Стык — это просто набор настроек, а коэффициент у аппарата остаётся.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3>5. Вкладка «Калибровка» — подгонка под реальность</h3>
+      <p>Для тех, кто хочет точных цифр.</p>
+      <ul>
+        <li>Если снимки стабильно темнее или светлее, чем нужно — откалибруй аппарат.</li>
+        <li>Введи реальное время, которое бил, и плотности, которые получил (D шва, D эталона 2 мм, D эталона 4 мм, D околошовной).</li>
+        <li>Нажми <b>«Калибровать аппарат»</b>. Программа вычислит поправку. На главном экране появится <b>«Кал: ×1.75»</b> или другое число.</li>
+        <li><b>Важно:</b> калибровка сохраняется для <b>всего аппарата</b>. Откалибровал RayCraft 200 на 720-й — коэффициент работает и на 325-й, и на 219-й.</li>
+        <li>Если случай особый и нужна отдельная поправка — сохрани его как <b>стык</b>.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3>6. Вкладка «Аппараты» — своя техника</h3>
+      <p>Добавляем аппараты, которых нет в списке.</p>
+      <ul>
+        <li>Введи <b>название</b>, <b>тип</b> (постоянник или импульсный), <b>кВ и мА</b> по паспорту, <b>размер пятна</b>.</li>
+        <li><b>Вылет</b> (обычно 55–75 мм) — это расстояние от фокуса до края тубуса. Нужен для схемы «вплотную».</li>
+        <li><b>Угол пучка</b> (обычно 40°) — чтобы программа могла проверить, влезет ли плёнка в пятно засветки.</li>
+        <li>После добавления аппарат сразу появится во всех списках.</li>
+        <li>Если не знаете точный вылет или угол — посмотрите в паспорте аппарата или на сайте производителя. Типичные значения: вылет 55–75 мм, угол 40°. Можно оставить как есть — программа использует их только для проверки плёнки и расчёта фокуса «вплотную».</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3>7. Блок «Подгонка по снимку»</h3>
+      <p>Если снимок получился светлым или тёмным и ты хочешь узнать правильное время без интернета.</p>
+      <ul>
+        <li>Введи <b>было время</b> (сколько реально бил), <b>была плотность</b> (что вышло), <b>хотим плотность</b> (что нужно).</li>
+        <li><b>γ (контрастность плёнки)</b> — подставляется автоматически, менять не нужно.</li>
+        <li>Программа посчитает <b>нужное время</b> по формуле пересчёта почернения.</li>
+        <li>Кнопка <b>«Применить временно»</b> — меняет расчёт только сейчас, не сохраняя. Удобно, если попался один такой стык.</li>
+        <li>Кнопка <b>«Сохранить в калибровку»</b> — сохраняет поправку для всего аппарата. В следующий раз для любого диаметра время будет точнее.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3>8. Резервная копия данных</h3>
+      <p>Все данные хранятся в браузере. Чтобы они не пропали при очистке кэша — сохраняй копию в файл.</p>
+      <ul>
+        <li>Вкладка «Аппараты» → блок <b>«💾 Резервная копия данных»</b> → кнопка <b>«Сохранить копию»</b>. Файл попадает в «Загрузки» телефона.</li>
+        <li>Перекинь файл в облако, на флешку или отправь себе в мессенджер — чтобы был запасной.</li>
+        <li>Если данные пропали — нажми <b>«Загрузить из файла»</b>, выбери сохранённый файл, и всё вернётся: аппараты, калибровки, стыки, замеры.</li>
+        <li>Делай копию <b>после каждого важного изменения</b> — например, после калибровки на новом аппарате или после сохранения стыка.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3>💡 Важные советы</h3>
+      <p><b>Замена плёнки:</b> когда меняешь плёнку на главном экране, время пересчитывается автоматически — программа уже знает дозы и γ для каждой плёнки. Калибровочный коэффициент сохраняется.</p>
+      <p><b>Нахлёст плёнки:</b> по ГОСТ 7512 — не меньше 20 мм, иначе на стыке снимков будет недодержка.</p>
+      <p><b>Фокус для труб:</b> при просветке «вплотную» фокус = диаметр + вылет аппарата. Вводить его руками не нужно — программа считает сама.</p>
+      <p><b>Угол пучка:</b> если плёнка 350 мм, а пятно засветки 287 мм — края плёнки будут белыми. Возьми плёнку короче, увеличь нахлёст или увеличь фокус.</p>
+      <p><b>Куда ставить ИД-02:</b> прямо на усиление шва. Именно поэтому дозиметр прибавляет усиление к толщине металла.</p>
+      <p><b>Сохраняй данные:</b> всё, что вводишь, хранится в браузере. Чтобы не потерять при очистке кэша — делай резервную копию (см. пункт 8).</p>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+function initRKApp(){
+  if (window._rkInited) return;
+  window._rkInited = true;
+
+  var DEF_DEVS = [
+    {id:'rc200',name:'RayCraft 200',type:'dir',kv:200,ma:5,spot:1.5,out:70,angle:40},
+    {id:'rc250',name:'RayCraft 250',type:'dir',kv:250,ma:5,spot:2.5,out:70,angle:40},
+    {id:'rc300',name:'RayCraft 300',type:'dir',kv:300,ma:5,spot:2.5,out:70,angle:40},
+    {id:'rpd200',name:'РПД-200',type:'dir',kv:200,ma:2,spot:2.0,out:55,angle:40},
+    {id:'pamir',name:'Памир-300',type:'imp',kv:300,ma:0,spot:2.5,out:70,angle:40},
+    {id:'arina',name:'Арина-9',type:'imp',kv:300,ma:0,spot:2.5,out:70,angle:40}
+  ];
+  var DOSE_TABLE = {
+    dir:{ix100:{pb:750,rcf:58,smp1:27,smp2:27},d7:{pb:750,rcf:58,smp1:27,smp2:27},f8:{pb:520,rcf:36,smp1:30,smp2:30},r8f:{pb:580,rcf:40,smp1:33,smp2:33},ix80:{pb:1200,rcf:100,smp1:100,smp2:100}},
+    imp:{ix100:{pb:750,rcf:65,smp1:32,smp2:32},d7:{pb:750,rcf:65,smp1:32,smp2:32},f8:{pb:520,rcf:40,smp1:32,smp2:32},r8f:{pb:580,rcf:45,smp1:36,smp2:36},ix80:{pb:1200,rcf:115,smp1:110,smp2:110}}
+  };
+  var GAMMA = {ix100:3.85,d7:4.39,f8:4.6,r8f:4.0,ix80:3.0};
+  var devs = JSON.parse(JSON.stringify(DEF_DEVS));
+  var calibrations = [], joints = [], doseLog = [];
+  var targetDShov = 2.25, activeDoseId = null, userTouchedChk = false;
+  var tempFactor = 1.0;
+
+  function $(id){ return document.getElementById(id); }
+  function toast(msg){
+    var t = $('toast'); if(!t) return;
+    t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(window._tt); window._tt = setTimeout(function(){ t.classList.add('hidden'); }, 3000);
+  }
+  function save(){
+    try{
+      localStorage.setItem('rk_v42_d', JSON.stringify(devs));
+      localStorage.setItem('rk_v42_cal', JSON.stringify(calibrations));
+      localStorage.setItem('rk_v42_j', JSON.stringify(joints));
+      localStorage.setItem('rk_v42_dl', JSON.stringify(doseLog));
+      localStorage.setItem('rk_v42_ad', activeDoseId || '');
+      localStorage.setItem('rk_v42_targetDShov', targetDShov);
+    } catch(e){}
+  }
+  try {
+    var sd = localStorage.getItem('rk_v42_d'); if(sd){ var p = JSON.parse(sd); if(Array.isArray(p) && p.length) devs = p; }
+    if (devs.length && !devs.some(function(d){ return d.id === 'rc200'; })) devs.splice(1, 0, DEF_DEVS[0]);
+    var sc = localStorage.getItem('rk_v42_cal'); if(sc) calibrations = JSON.parse(sc) || [];
+    var sj = localStorage.getItem('rk_v42_j'); if(sj) joints = JSON.parse(sj) || [];
+    var sdl = localStorage.getItem('rk_v42_dl'); if(sdl) doseLog = JSON.parse(sdl) || [];
+    var sad = localStorage.getItem('rk_v42_ad'); if(sad) activeDoseId = sad;
+    var sds = localStorage.getItem('rk_v42_targetDShov'); if(sds && !isNaN(parseFloat(sds))) targetDShov = parseFloat(sds);
+  } catch(e){}
+
+  function getDev(id){
+    var val = id || $('devSel').value;
+    for(var i=0;i<devs.length;i++) if(devs[i].id===val) return devs[i];
+    return devs[0];
+  }
+  function getCal(devId){
+    for(var i=0;i<calibrations.length;i++) if(calibrations[i].devId===devId) return calibrations[i];
+    return null;
+  }
+  function setCal(devId, cal, reinf, extra){
+    for(var i=0;i<calibrations.length;i++){
+      if(calibrations[i].devId===devId){
+        calibrations[i].cal = cal; calibrations[i].reinf = reinf;
+        if(extra) for(var k in extra) calibrations[i][k] = extra[k];
+        return calibrations[i];
+      }
+    }
+    var rec = {id:'c_'+Date.now(),devId:devId,cal:cal,reinf:reinf};
+    if(extra) for(var k2 in extra) rec[k2] = extra[k2];
+    calibrations.push(rec); return rec;
+  }
+  function getDoseMr(dev, fk, sk){
+    var row = DOSE_TABLE[dev.type==='imp'?'imp':'dir'][fk] || DOSE_TABLE.dir.ix100;
+    return row[sk] || row.pb;
+  }
+  function calcSec(dev, kv, ma, effFoc, srad, fk, sk, dShovTarget, calCoeff){
+    var gamma = GAMMA[fk] || 3.85;
+    var tDose = getDoseMr(dev, fk, sk) * Math.pow(10, (dShovTarget - 2.25) / gamma);
+    var dRatio = tDose / 750.0, cc = calCoeff || 1.0, focFactor = Math.pow(effFoc / 600, 2);
+    if(dev.type === 'imp') return Math.max(1, 48 * Math.pow(2, (srad - 20) / 4.8) * focFactor * dRatio * cc);
+    var hvl = 2.8 + (kv - 150) * 0.0295, kvF = Math.pow(300 / kv, 2.55);
+    var mamin = 4.0 * Math.pow(2, (srad - 20) / hvl) * kvF * focFactor * dRatio * cc;
+    return Math.max(2, (mamin / ma) * 60 + 2.5);
+  }
+  function geom(sch, dia, s1, r, foc, out){
+    if(sch === '1w') return {srad:s1+r, sMin:s1, dispFoc:foc, effFoc:foc};
+    if(sch === '2w_close') return {srad:2*s1+r, sMin:2*s1, dispFoc:dia, effFoc:dia+out};
+    if(sch === '2w_man') return {srad:2*s1+r, sMin:2*s1, dispFoc:foc, effFoc:foc};
+    var f = Math.max(40, Math.round(dia/2 - s1));
+    return {srad:s1+r, sMin:s1, dispFoc:f, effFoc:f};
+  }
+  function calcReinfMm(dSh, d2, d4, dOk, gamma){
+    var r = 0;
+    if(d4 > 0 && d2 > 0 && d2 > d4) r = 2 + 2 * (d2 - dSh) / (d2 - d4);
+    else if(d2 > 0 && dOk > d2) r = 2 * (dOk - dSh) / (dOk - d2);
+    else if(dOk > dSh) r = 5.5 * Math.log2(Math.pow(10, (dOk - dSh) / gamma));
+    return Math.max(0, Math.min(15, r));
+  }
+
+  function update(){
+    var dev = getDev(), sch = $('schSel').value, dia = +$('diaNum').value || 219, s1 = +$('s1Num').value || 8, foc = +$('focNum').value || 600;
+    if(sch === '2w_close'){ $('focNum').value = Math.round(dia); foc = dia; }
+    else if(sch === 'pan_in'){ var f = Math.max(40, Math.round(dia/2 - s1)); $('focNum').value = f; foc = f; }
+
+    var cal = getCal(dev.id);
+    var calCoef = cal ? cal.cal : 1.0;
+    var r = cal ? cal.reinf : 0;
+    var g = geom(sch, dia, s1, r, foc, dev.out || 70);
+    var kv = +$('kvNum').value || 200, ma = +$('maNum').value || 5, fk = $('filmSel').value, sk = $('scrSel').value;
+    var secBase = calcSec(dev, kv, ma, g.effFoc, g.srad, fk, sk, targetDShov, calCoef);
+    var sec = secBase * tempFactor;
+
+    $('outMin').textContent = (Math.round(sec/60*10)/10).toFixed(1) + ' мин';
+    $('outTimerSec').textContent = 'Таймер: ' + Math.round(sec) + ' с';
+    $('outSec').textContent = sec.toFixed(1) + ' сек';
+
+    var gamma = GAMMA[fk] || 3.85;
+    var doseMr = getDoseMr(dev, fk, sk) * Math.pow(10, (targetDShov - 2.25) / gamma) * tempFactor;
+    $('outDose').textContent = 'ИД-02: ~' + Math.round(doseMr) + ' мР';
+
+    $('mSrad').textContent = g.srad.toFixed(1) + ' мм';
+    $('mFoc').textContent = g.dispFoc + ' мм';
+    $('mReinf').textContent = r.toFixed(1) + ' мм';
+    $('mTargetD').textContent = targetDShov.toFixed(2);
+    if(cal){ $('mCal').textContent = '×' + cal.cal.toFixed(2); $('mCal').style.color = '#86efac'; }
+    else { $('mCal').textContent = 'нет'; $('mCal').style.color = '#94a3b8'; }
+    if(tempFactor !== 1.0){ $('mTempFix').textContent = '×' + tempFactor.toFixed(2); $('mTempFix').style.color = '#fcd34d'; }
+    else { $('mTempFix').textContent = '—'; $('mTempFix').style.color = '#94a3b8'; }
+
+    var fmin = Math.round(7.5 * dev.spot * Math.pow(g.srad, 2/3));
+    $('mFmin').textContent = fmin + ' мм';
+    var focOk = g.effFoc >= fmin;
+    $('stFoc').className = focOk ? 'st ok' : 'st er';
+    $('stFoc').textContent = focOk ? '✓ Фокус в норме (f_min = ' + fmin + ' мм)' : '⚠️ Фокус < f_min (' + fmin + ' мм)';
+
+    var dOkolo = (cal && cal.dOkolo && cal.targetDShov) ? targetDShov * (cal.dOkolo / cal.targetDShov) : targetDShov * Math.pow(2, (g.srad - g.sMin) / 5.5);
+    dOkolo = Math.max(0.3, Math.min(6.0, dOkolo));
+    $('dOkoloVal').textContent = 'D ≈ ' + dOkolo.toFixed(2);
+    var okOk = dOkolo >= 1.5 && dOkolo <= 4.0;
+    $('dOkoloLabel').textContent = okOk ? '✓ норма' : (dOkolo > 4.0 ? '⚠ пересвет' : '⚠ недосвет');
+    $('dOkoloLabel').style.color = okOk ? '#86efac' : '#fca5a5';
+
+    var st = $('stOkolo');
+    if(okOk){ st.className = 'st ok'; st.textContent = '✓ Околошовная в норме (1.5–4.0)'; }
+    else if(dOkolo > 4.0){ st.className = 'st er'; st.textContent = '⚠ ПЕРЕСВЕТ! D=' + dOkolo.toFixed(2); }
+    else { st.className = 'st wn'; st.textContent = '⚠ Недосвет. D=' + dOkolo.toFixed(2); }
+
+    if(!userTouchedChk && document.activeElement !== $('chkTime')) $('chkTime').value = sec.toFixed(1);
+    updateChk(); updateFilmTab(); recalcFit();
+  }
+
+  function updateChk(){
+    var secCalc = parseFloat($('outSec').textContent) || 1, chkVal = +$('chkTime').value || 0;
+    if(chkVal <= 0){ $('stChk').className = 'st wn'; $('stChk').textContent = 'Введи время'; return; }
+    var fk = $('filmSel').value, gamma = GAMMA[fk] || 3.85;
+    var dShov = Math.max(0.3, Math.min(5.0, targetDShov * Math.pow(chkVal / secCalc, 1/gamma)));
+    var dev = getDev(), sch = $('schSel').value, dia = +$('diaNum').value || 219, s1 = +$('s1Num').value || 8;
+    var cal = getCal(dev.id), r = cal ? cal.reinf : 0;
+    var g = geom(sch, dia, s1, r, +$('focNum').value || 600, dev.out || 70);
+    var dOk = (cal && cal.dOkolo && cal.targetDShov) ? dShov * (cal.dOkolo / cal.targetDShov) : dShov * Math.pow(2, (g.srad - g.sMin) / 5.5);
+    dOk = Math.max(0.3, Math.min(6.0, dOk));
+    var okSh = dShov >= 1.5 && dShov <= 4.0, okOk = dOk >= 1.5 && dOk <= 4.0, st = $('stChk');
+    st.className = (okSh && okOk) ? 'st ok' : 'st wn';
+    st.textContent = (okSh && okOk ? '✓ ' : '') + 'D шва = ' + dShov.toFixed(2) + (okSh?'':' ⚠') + ', D около = ' + dOk.toFixed(2) + (okOk?'':' ⚠');
+  }
+
+  function recalcFit(){
+    var t1 = parseFloat($('fitT1').value) || 0;
+    var d1 = parseFloat($('fitD1').value);
+    var d2 = parseFloat($('fitD2').value);
+    var gm = parseFloat($('fitGamma').value) || 3.85;
+    if(isNaN(d1) || isNaN(d2) || t1 <= 0){ $('fitResT2').textContent = '—'; $('fitResLabel').textContent = '—'; return; }
+    var t2 = t1 * Math.pow(10, (d2 - d1) / gm);
+    var coef = t2 / t1;
+    $('fitResT2').textContent = t2.toFixed(1) + ' с (' + (t2/60).toFixed(2) + ' мин)';
+    $('fitResLabel').textContent = '×' + coef.toFixed(2) + ' к времени';
+  }
+
+  function renderDevList(){
+    var box = $('devList'); if(!box) return;
+    var html = '';
+    for(var i=0;i<devs.length;i++){
+      var d = devs[i], isDef = DEF_DEVS.some(function(x){return x.id===d.id;});
+      html += '<div class="dev-row"><div style="display:flex;justify-content:space-between"><b>'+d.name+'</b><span style="color:#86efac">'+(d.type==='imp'?'Импульсный':'Постоянник')+'</span></div><div class="hint">кВ '+d.kv+' • мА '+(d.type==='imp'?'—':d.ma)+' • пятно '+d.spot+'мм • out '+(d.out||70)+'мм • угол '+(d.angle||40)+'°</div>'+(isDef?'':'<div style="margin-top:6px"><button type="button" class="chip" data-deldev="'+i+'" style="color:#fca5a5;padding:4px 10px">Удалить</button></div>')+'</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderCalList(){
+    var box = $('calList');
+    if(!calibrations.length){ box.innerHTML = 'Нет откалиброванных аппаратов.'; return; }
+    var curDev = getDev().id, html = '';
+    for(var i=0;i<calibrations.length;i++){
+      var c = calibrations[i], isAct = c.devId === curDev, devName = c.devId;
+      for(var j=0;j<devs.length;j++) if(devs[j].id===c.devId) devName = devs[j].name;
+      var base = c.s1 ? (c.sch==='1w' ? 'Лист S='+c.s1+'мм' : 'Труба '+(c.dia||'?')+'×'+c.s1+'мм') : '';
+      html += '<div class="cal-row'+(isAct?' active':'')+'"><div style="display:flex;justify-content:space-between"><b>'+devName+(isAct?' (активен)':'')+'</b><span style="color:#38bdf8;font-weight:800">×'+c.cal.toFixed(2)+'</span></div><div class="hint" style="margin:4px 0">Усиление: '+c.reinf.toFixed(1)+' мм'+(base?' • замер: '+base:'')+'</div><div style="display:flex;gap:6px;margin-top:6px"><button type="button" class="chip" data-loadcal="'+i+'">Выбрать</button><button type="button" class="chip" data-applycal="'+i+'" style="background:rgba(34,197,94,.15);color:#86efac">→ К текущему</button><button type="button" class="chip" data-delcal="'+i+'" style="background:rgba(239,68,68,.15);color:#fca5a5">✕</button></div></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function renderDevs(){
+    ['devSel','calDevSel','filmDevSel'].forEach(function(id){
+      var el = $(id), cur = el.value; el.innerHTML = '';
+      devs.forEach(function(d){ var o = document.createElement('option'); o.value = d.id; o.textContent = d.name; el.appendChild(o); });
+      if(cur && devs.some(function(d){return d.id===cur;})) el.value = cur;
+    });
+  }
+
+  function updateBackupInfo(){
+    var last = localStorage.getItem('rk_v42_lastBackup');
+    var el = $('backupInfo'); if(!el) return;
+    if(last){
+      var dt = new Date(last);
+      var s = dt.toLocaleDateString('ru-RU') + ' ' + dt.toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'});
+      el.textContent = 'Последняя копия: ' + s;
+      el.style.color = '#86efac';
+    } else {
+      el.textContent = 'Копия ещё не сохранялась';
+      el.style.color = '#fcd34d';
+    }
+  }
+
+  function exportData(){
+    try {
+      var data = {
+        app: 'RK Calculator',
+        version: 42,
+        exportedAt: new Date().toISOString(),
+        devs: devs,
+        calibrations: calibrations,
+        joints: joints,
+        doseLog: doseLog,
+        targetDShov: targetDShov
+      };
+      var json = JSON.stringify(data, null, 2);
+      var blob = new Blob([json], {type: 'application/json'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var d = new Date();
+      var fname = 'rk_backup_' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + '_' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0') + '.json';
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      localStorage.setItem('rk_v42_lastBackup', new Date().toISOString());
+      updateBackupInfo();
+      toast('Файл сохранён: ' + fname);
+    } catch(e) {
+      toast('Ошибка сохранения: ' + e.message);
+    }
+  }
+
+  function importData(file){
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try {
+        var data = JSON.parse(ev.target.result);
+        if(!data || (!data.devs && !data.calibrations && !data.joints && !data.doseLog)) {
+          return toast('Файл не похож на копию');
+        }
+        if(data.devs && Array.isArray(data.devs)) devs = data.devs;
+        if(data.calibrations && Array.isArray(data.calibrations)) calibrations = data.calibrations;
+        if(data.joints && Array.isArray(data.joints)) joints = data.joints;
+        if(data.doseLog && Array.isArray(data.doseLog)) doseLog = data.doseLog;
+        if(typeof data.targetDShov === 'number') targetDShov = Math.max(1.5, Math.min(4.0, data.targetDShov));
+
+        save();
+        renderDevs(); renderDevList(); renderCalList(); renderJoints(); renderDoseList();
+        setTargetD(targetDShov, true);
+        onSchChange(); update(); updateDoseTab();
+        updateBackupInfo();
+        toast('Данные восстановлены из файла');
+      } catch(err) {
+        toast('Ошибка: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function setTab(n){
+    ['calc','dose','film','joints','calibr','dev','help'].forEach(function(x){
+      $('t-'+x).classList.toggle('active', x===n);
+      $('p-'+x).classList.toggle('hidden', x!==n);
+    });
+    if(n==='calibr'){
+      var d = getDev(); $('calDevSel').value = d.id; $('calSch').value = $('schSel').value;
+      $('calDia').value = $('diaNum').value; $('calFoc').value = $('focNum').value;
+      $('calThick').value = $('s1Num').value; $('calKv').value = $('kvNum').value; $('calMa').value = $('maNum').value;
+      var v = $('calSch').value;
+      $('calDiaBox').style.display = (v==='1w') ? 'none' : 'block';
+      $('calFocBox').style.display = (v==='1w'||v==='2w_man') ? 'block' : 'none';
+      renderCalList(); $('calResultBox').style.display = 'none';
+    }
+    if(n==='calc') update();
+    if(n==='film') updateFilmTab();
+    if(n==='joints') renderJoints();
+    if(n==='dose'){
+      $('dKv').value = $('kvNum').value;
+      $('dMa').value = $('maNum').value;
+      renderDoseList(); updateDoseTab();
+    }
+    if(n==='dev'){ renderDevList(); updateBackupInfo(); }
+  }
+
+  function onSchChange(){
+    var s = $('schSel').value;
+    $('diaBox').classList.toggle('hidden', s==='1w');
+    $('focBox').classList.toggle('hidden', s==='2w_close');
+    tempFactor = 1.0;
+    update();
+  }
+
+  function setTargetD(d, silent){
+    targetDShov = Math.max(1.5, Math.min(4.0, d));
+    $('targetDRange').value = targetDShov; $('targetDBig').textContent = targetDShov.toFixed(2);
+    var chips = $('dChipsRow').getElementsByClassName('chip');
+    for(var i=0;i<chips.length;i++) chips[i].classList.toggle('sel', Math.abs(parseFloat(chips[i].getAttribute('data-d'))-targetDShov)<0.01);
+    save(); update(); if(!silent) toast('Целевая D шва: ' + targetDShov.toFixed(2));
+  }
+
+  var TABLE_GOST = [
+    {D:57,S:'3.5-5',sch:'2 стенки',F:180,shots:2,film:'100×200'},{D:76,S:'3.5-5',sch:'2 стенки',F:240,shots:2,film:'100×300'},
+    {D:89,S:'3.5-4',sch:'2 стенки',F:280,shots:3,film:'100×300'},{D:89,S:'5-6',sch:'2 стенки',F:95,shots:3,film:'100×300'},
+    {D:108,S:'4-6',sch:'2 стенки',F:115,shots:3,film:'100×300'},{D:133,S:'4-8',sch:'2 стенки',F:140,shots:3,film:'100×300'},
+    {D:159,S:'5-8',sch:'2 стенки',F:170,shots:4,film:'100×300'},{D:219,S:'6-9',sch:'2 стенки',F:230,shots:3,film:'100×300'},
+    {D:273,S:'6-10',sch:'2 стенки',F:215,shots:4,film:'100×300'},{D:325,S:'8-12',sch:'2 стенки',F:255,shots:4,film:'100×300'},
+    {D:426,S:'7-11',sch:'2 стенки',F:335,shots:4,film:'100×400'},{D:530,S:'8-12',sch:'панорамно',F:335,shots:5,film:'100×400'},
+    {D:630,S:'8-14',sch:'панорамно',F:330,shots:6,film:'100×600'},{D:720,S:'8-14',sch:'панорамно',F:325,shots:7,film:'100×400'},
+    {D:820,S:'9-14',sch:'панорамно',F:315,shots:8,film:'100×400'},{D:1020,S:'10-15',sch:'панорамно',F:360,shots:9,film:'100×400'}
+  ];
+
+  function updateFilmTab(){
+    var dev = getDev(); $('filmDevSel').value = dev.id;
+    var Fdisp = +$('focNum').value || 600, sch = $('schSel').value;
+    var Feff = (sch==='2w_close') ? ((+$('diaNum').value || 219) + (dev.out || 70)) : Fdisp;
+    $('filmFoc').value = Fdisp;
+    var D = +$('diaNum').value || 219; $('filmDia').value = D;
+    var S = +$('s1Num').value || 8; $('filmS').value = S;
+    var ovl = parseFloat($('filmOverlap').value) || 0, have = parseFloat($('filmHave').value) || 300;
+    var circ = Math.PI * D;
+    $('filmCirc').textContent = 'π × ' + D; $('filmCircVal').textContent = Math.round(circ) + ' мм';
+    var row = TABLE_GOST.find(function(r){ var sp=r.S.split('-'); return r.D===D && S>=+sp[0] && S<=+sp[1]; });
+    $('filmGost').textContent = row ? (row.sch+', F='+row.F+'мм, '+row.film) : 'Нет в таблице';
+    $('filmGostShots').textContent = row ? (row.shots+' снимк.') : '—';
+    var ang = dev.angle || 40, reqAng = 2 * Math.atan((have/2)/Feff) * 180 / Math.PI;
+    var maxLen = 2 * Feff * Math.tan((ang/2) * Math.PI / 180);
+    $('filmReqAngle').textContent = 'Для плёнки '+have+' мм'; $('filmReqAngleVal').textContent = Math.round(reqAng)+'°';
+    $('filmActualAngle').textContent = 'У аппарата '+dev.name; $('filmActualAngleVal').textContent = ang+'°';
+    $('filmMaxLen').textContent = 'Помещается в пучок'; $('filmMaxLenVal').textContent = Math.round(maxLen)+' мм';
+    var aw = $('filmAngleWarn');
+    if(reqAng > ang){ aw.classList.remove('hidden'); aw.innerHTML = '⚠️ Пучок уже плёнки! Края выйдут за пучок (недодержаны). Макс. длина для фокуса '+Math.round(Feff)+' мм: '+Math.round(maxLen)+' мм.'; }
+    else aw.classList.add('hidden');
+    if(have <= ovl){ $('filmShotsNeedVal').textContent = 'Ошибка'; $('filmLayoutText').innerHTML = 'Плёнка короче нахлёста!'; return; }
+    var N = circ > have ? Math.ceil((circ - have) / (have - ovl)) + 1 : 1;
+    var html = '', arr = [];
+    for(var i=0;i<N;i++){
+      var st = -ovl + i*(have - ovl), en = st + have;
+      arr.push({id:i+1,start:st,end:en});
+      var v0 = Math.max(0, st), v1 = Math.min(circ, en);
+      var wrapNote = (en > circ) ? ' <span style="color:#fcd34d">(замыкание на 0)</span>' : '';
+      html += '<b>Снимок ' + (i+1) + '</b> — координаты плёнки на снимке: <b>' + Math.round(v0) + '–' + Math.round(v1) + ' мм</b>' + wrapNote + '<br>';
+    }
+    $('filmShotsNeed').textContent = 'Шаг: '+Math.round(have-ovl)+' мм';
+    $('filmShotsNeedVal').textContent = N+' снимк.';
+    $('filmLayoutText').innerHTML = html;
+    var fst = $('filmSt'); fst.className = ovl<20?'st wn':'st ok';
+    fst.textContent = ovl<20 ? '⚠️ Нахлёст < 20 мм (ГОСТ 7512)' : '✓ Нахлёст '+ovl+' мм соответствует ГОСТ.';
+    drawFilmSvg(have, circ, arr);
+  }
+
+  function drawFilmSvg(have, circ, arr){
+    var w = 560, m = 40, scale = (w-m*2)/Math.max(circ,have,1), tw = circ*scale;
+    var s = '<svg viewBox="0 0 '+w+' 140" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="'+w+'" height="140" fill="#0f172a"/><text x="'+m+'" y="20" fill="#cbd5e1" font-size="12" font-weight="bold">Развёртка: '+Math.round(circ)+' мм</text><rect x="'+m+'" y="30" width="'+tw+'" height="40" fill="#334155" stroke="#64748b"/>';
+    arr.forEach(function(f){
+      var sx = Math.max(m, m + f.start*scale), ex = m + f.end*scale, rw = Math.max(4, ex - sx);
+      s += '<rect x="'+sx+'" y="30" width="'+rw+'" height="40" fill="rgba(56,189,248,0.3)" stroke="#38bdf8" stroke-width="1.5"/><text x="'+(sx+rw/2)+'" y="55" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">'+f.id+'</text>';
+    });
+    s += '</svg>'; $('filmSvg').innerHTML = s;
+  }
+
+  function getDoseCalcData(){
+    var dev = getDev();
+    var cal = getCal(dev.id);
+    var r = cal ? cal.reinf : 0;
+    var dSch = $('dSchSel').value;
+    var dS = +$('dThick').value || 8;
+    var dSrad = (dSch === '2w' ? 2 * dS : dS) + r;
+    var dDia = +$('dDia').value || 219;
+    var dFoc = dSch === '2w' ? (dDia + (dev.out || 70)) : (dSch === '1w_tube' ? dDia / 2 : (+$('dFoc').value || 230));
+    var dKv = +$('dKv').value || (+$('kvNum').value || 200);
+    var dMa = +$('dMa').value || (+$('maNum').value || 5);
+
+    var sch = $('schSel').value;
+    var dia = +$('diaNum').value || 219;
+    var s1 = +$('s1Num').value || 8;
+    var g = geom(sch, dia, s1, r, +$('focNum').value || 600, dev.out || 70);
+    var kv = +$('kvNum').value || 200;
+    var ma = +$('maNum').value || 5;
+
+    var t = parseFloat($('dTime').value) || 0;
+    var m = parseFloat($('dMr').value) || 0;
+    var R = t > 0 ? m / t : 0;
+
+    var R_rasch = 0;
+    if (R > 0 && dFoc > 0) {
+      var hvl = 2.8 + (kv - 150) * 0.0295;
+      var focRatio = Math.pow(dFoc / g.effFoc, 1.70);
+      var thickRatio = Math.pow(2, (dSrad - g.srad) / hvl);
+      var kvRatio = dev.type === 'imp' ? 1.0 : Math.pow(kv / dKv, 2.55);
+      var maRatio = dev.type === 'imp' ? 1.0 : (ma / dMa);
+      R_rasch = R * focRatio * thickRatio * kvRatio * maRatio;
+    }
+
+    var fk = $('filmSel').value, sk = $('scrSel').value, gamma = GAMMA[fk] || 3.85;
+    var targetDose = getDoseMr(dev, fk, sk) * Math.pow(10, (targetDShov - 2.25) / gamma);
+    var needTime = R_rasch > 0 ? targetDose / R_rasch : 0;
+    if (needTime > 0 && dev.type !== 'imp') needTime += 2.5;
+
+    return { dev: dev, r: r, dSch: dSch, dS: dS, dSrad: dSrad, dDia: dDia, dFoc: dFoc, dKv: dKv, dMa: dMa, t: t, m: m, R: R, R_rasch: R_rasch, needTime: needTime, g: g, kv: kv, ma: ma, fk: fk, sk: sk };
+  }
+
+  function updateDoseTab(){
+    var d = getDoseCalcData();
+    $('dInfo').textContent = d.m + ' мР за ' + d.t + ' с (' + d.R.toFixed(3) + ' мР/с)';
+    $('dSradInfo').textContent = 'S_рад замера (с усил. ' + d.r.toFixed(1) + ' мм): ' + d.dSrad.toFixed(1) + ' мм, F замера: ' + Math.round(d.dFoc) + ' мм';
+    $('dRaschInfo').textContent = d.R_rasch > 0 ? d.R_rasch.toFixed(3) + ' мР/с' : '—';
+    $('dNeedTimeRasch').textContent = d.needTime > 0 ? d.needTime.toFixed(1) + ' сек' : '—';
+    $('dNeedInfo').textContent = d.needTime > 0 ? d.needTime.toFixed(1) + ' сек' : '—';
+
+    var ft1 = parseFloat($('factT1').value) || 0, fd1 = parseFloat($('factD1').value) || 0, fd2 = parseFloat($('factD2').value) || 0, fg = parseFloat($('factGamma').value) || 4.8;
+    if (ft1 > 0 && fd1 !== fd2) {
+      var ft2 = ft1 * Math.pow(10, (fd2 - fd1) / fg);
+      $('factResT2').textContent = ft2.toFixed(1) + ' с (' + (ft2 / 60).toFixed(1) + ' мин)';
+      $('factResLabel').textContent = 'Для D=' + fd2.toFixed(1);
+    } else {
+      $('factResT2').textContent = '—';
+      $('factResLabel').textContent = '—';
+    }
+  }
+
+  function renderDoseList(){
+    var box = $('doseList');
+    if (!doseLog.length) { box.innerHTML = '<div class="hint">Пока нет замеров.</div>'; return; }
+    box.innerHTML = doseLog.map(function(d, i){
+      return '<div class="jrow"><div><b>S=' + d.thick + 'мм, D=' + d.dia + 'мм' + (d.kv ? (' (' + d.kv + 'кВ)') : '') + '</b><br><span class="hint">' + d.time + 'с → ' + d.mr + 'мР</span></div><div style="display:flex;gap:4px"><button type="button" class="chip" data-loaddose="' + i + '">Подставить</button><button type="button" class="chip" data-deldose="' + i + '" style="flex:none">✕</button></div></div>';
+    }).join('');
+  }
+
+  function renderJoints(){
+    var box = $('jointsList');
+    if(!joints.length){ box.innerHTML = 'Пока нет сохранённых стыков.'; return; }
+    box.innerHTML = joints.map(function(j,i){
+      return '<div class="jrow"><div><b>'+j.name+'</b><br><span class="hint">'+j.desc+'</span></div><div style="display:flex;gap:4px"><button type="button" class="chip" data-loadj="'+i+'">Загрузить</button><button type="button" class="chip" data-delj="'+i+'">Удалить</button></div></div>';
+    }).join('');
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target; if(!t) return;
+    if(t.id && t.id.indexOf('t-')===0) return setTab(t.id.slice(2));
+
+    if(t.id === 'exportBtn'){ exportData(); return; }
+    if(t.id === 'importBtn'){ $('importFile').click(); return; }
+
+    if(t.id==='addDevBtn'){
+      var name = $('nName').value.trim(); if(!name) return toast('Введите название');
+      var id = 'u_'+Date.now();
+      devs.push({id:id,name:name,type:$('nType').value,kv:+$('nKv').value||250,ma:+$('nMa').value||5,spot:+$('nSpot').value||2.5,out:+$('nOut').value||70,angle:+$('nAngle').value||40});
+      save(); renderDevs(); renderDevList(); $('nName').value=''; $('devSel').value=id; return toast('Аппарат добавлен');
+    }
+    if(t.id==='resetDevBtn'){ devs = JSON.parse(JSON.stringify(DEF_DEVS)); save(); renderDevs(); renderDevList(); $('devSel').value=devs[0].id; update(); return toast('Сброшено'); }
+    if(t.hasAttribute('data-deldev')){ devs.splice(+t.getAttribute('data-deldev'),1); save(); renderDevs(); renderDevList(); update(); return toast('Удалено'); }
+
+    if(t.classList.contains('preset-btn')){
+      var p = t.getAttribute('data-p');
+      if(p==='219-8'){ $('schSel').value='2w_close'; $('diaNum').value=219; $('s1Num').value=8; }
+      if(p==='159-6'){ $('schSel').value='2w_close'; $('diaNum').value=159; $('s1Num').value=6; }
+      if(p==='325-8'){ $('schSel').value='2w_close'; $('diaNum').value=325; $('s1Num').value=8; }
+      if(p==='720-8'){ $('schSel').value='2w_close'; $('diaNum').value=720; $('s1Num').value=8; }
+      if(p==='rvs-10'){ $('schSel').value='1w'; $('s1Num').value=10; }
+      onSchChange(); return toast('Пресет: '+p);
+    }
+    if(t.classList.contains('chip') && t.hasAttribute('data-d')) return setTargetD(parseFloat(t.getAttribute('data-d')));
+    if(t.classList.contains('sbtn')){
+      var inp = $(t.getAttribute('data-t'));
+      inp.value = Math.max(0, +(parseFloat(inp.value||0) + parseFloat(t.getAttribute('data-d'))).toFixed(1));
+      return update();
+    }
+    if(t.id==='resetChkBtn'){ userTouchedChk = false; update(); return toast('Синхронизировано'); }
+
+    if (t.id === 'fitTempBtn') {
+      var t1 = parseFloat($('fitT1').value) || 0;
+      var d1 = parseFloat($('fitD1').value);
+      var d2 = parseFloat($('fitD2').value);
+      var gm = parseFloat($('fitGamma').value) || 3.85;
+      if (t1 <= 0 || isNaN(d1) || isNaN(d2)) return toast('Заполните все поля');
+      var t2 = t1 * Math.pow(10, (d2 - d1) / gm);
+      var cal = getCal(getDev().id);
+      var calCoef = cal ? cal.cal : 1.0;
+      var g = geom($('schSel').value, +$('diaNum').value || 219, +$('s1Num').value || 8, cal ? cal.reinf : 0, +$('focNum').value || 600, getDev().out || 70);
+      var secBase = calcSec(getDev(), +$('kvNum').value || 200, +$('maNum').value || 5, g.effFoc, g.srad, $('filmSel').value, $('scrSel').value, targetDShov, calCoef);
+      tempFactor = t2 / secBase;
+      update();
+      return toast('Временная поправка: ×' + tempFactor.toFixed(2));
+    }
+    if (t.id === 'fitSaveBtn') {
+      var t1s = parseFloat($('fitT1').value) || 0;
+      var d1s = parseFloat($('fitD1').value);
+      var d2s = parseFloat($('fitD2').value);
+      var gms = parseFloat($('fitGamma').value) || 3.85;
+      if (t1s <= 0 || isNaN(d1s) || isNaN(d2s)) return toast('Заполните все поля');
+      var t2s = t1s * Math.pow(10, (d2s - d1s) / gms);
+      var devS = getDev();
+      var calS = getCal(devS.id);
+      var calCoefS = calS ? calS.cal : 1.0;
+      var gS = geom($('schSel').value, +$('diaNum').value || 219, +$('s1Num').value || 8, calS ? calS.reinf : 0, +$('focNum').value || 600, devS.out || 70);
+      var secBaseS = calcSec(devS, +$('kvNum').value || 200, +$('maNum').value || 5, gS.effFoc, gS.srad, $('filmSel').value, $('scrSel').value, targetDShov, 1.0);
+      var newCalS = Math.max(0.1, Math.min(10, t2s / secBaseS));
+      setCal(devS.id, +newCalS.toFixed(3), calS ? calS.reinf : 0, {kv:+$('kvNum').value,ma:+$('maNum').value,sch:$('schSel').value,dia:+$('diaNum').value||219,s1:+$('s1Num').value||8,foc:+$('focNum').value||600,fk:$('filmSel').value,sk:$('scrSel').value,targetDShov:targetDShov,dOkolo:calS?calS.dOkolo:0});
+      tempFactor = 1.0;
+      save(); update(); renderCalList();
+      return toast('Калибровка обновлена: ×' + newCalS.toFixed(2));
+    }
+
+    if (t.id === 'saveDoseBtn') {
+      var d = getDoseCalcData();
+      if (d.t <= 0 || d.m <= 0 || d.dS <= 0) return toast('Заполните поля замера');
+      doseLog.unshift({ id: 'd_' + Date.now(), sch: d.dSch, dia: d.dDia, thick: d.dS, foc: d.dFoc, kv: d.dKv, ma: d.dMa, time: d.t, mr: d.m });
+      save(); renderDoseList(); return toast('Замер сохранён');
+    }
+    if (t.id === 'clearDoseInput') {
+      ['dThick', 'dFoc', 'dTime', 'dMr', 'dTimeMin'].forEach(function(x){ $(x).value = ''; });
+      updateDoseTab(); return;
+    }
+    if (t.hasAttribute('data-loaddose')) {
+      var ld = doseLog[+t.getAttribute('data-loaddose')]; if (!ld) return;
+      if (ld.sch) $('dSchSel').value = ld.sch;
+      $('dDia').value = ld.dia || 219; $('dThick').value = ld.thick || 8;
+      if (ld.foc) $('dFoc').value = ld.foc;
+      if (ld.kv) $('dKv').value = ld.kv;
+      if (ld.ma) $('dMa').value = ld.ma;
+      $('dTime').value = ld.time; $('dMr').value = ld.mr;
+      $('dTimeMin').value = ld.time > 0 ? (ld.time / 60).toFixed(2) : '';
+      updateDoseTab(); return toast('Замер подставлен');
+    }
+    if (t.hasAttribute('data-deldose')) {
+      doseLog.splice(+t.getAttribute('data-deldose'), 1); save(); renderDoseList(); return toast('Удалено');
+    }
+    if (t.id === 'applyDoseBtn') {
+      var d2 = getDoseCalcData();
+      if (d2.t <= 0 || d2.m <= 0) return toast('Введите время и показание ИД-02');
+      var rawSec = calcSec(d2.dev, d2.kv, d2.ma, d2.g.effFoc, d2.g.srad, d2.fk, d2.sk, targetDShov, 1.0);
+      var newCal = Math.max(0.1, Math.min(10, d2.needTime / rawSec));
+      var oldCal = getCal(d2.dev.id);
+      var keepReinf = oldCal ? oldCal.reinf : d2.r;
+      var keepDok = oldCal ? oldCal.dOkolo : 0;
+      setCal(d2.dev.id, +newCal.toFixed(3), keepReinf, { kv: d2.kv, ma: d2.ma, sch: $('schSel').value, dia: +$('diaNum').value || 219, s1: +$('s1Num').value || 8, foc: +$('focNum').value || 600, fk: d2.fk, sk: d2.sk, targetDShov: targetDShov, dOkolo: keepDok });
+      tempFactor = 1.0;
+      save(); update(); renderCalList();
+      return toast('Коэффициент «' + d2.dev.name + '» по ИД-02: ×' + newCal.toFixed(2));
+    }
+
+    if(t.id==='saveJointBtn'){ $('saveBox').classList.remove('hidden'); $('jName').focus(); return; }
+    if(t.id==='cancelSaveJoint'){ $('saveBox').classList.add('hidden'); return; }
+    if(t.id==='confirmSaveJoint'){
+      var jn = $('jName').value.trim(); if(!jn) return toast('Введите название');
+      var dev = getDev(), sch = $('schSel').value, dia = +$('diaNum').value||219, s1 = +$('s1Num').value||8;
+      var g = geom(sch, dia, s1, 0, +$('focNum').value||600, dev.out||70);
+      joints.unshift({name:jn,devId:dev.id,kv:+$('kvNum').value,ma:+$('maNum').value,fk:$('filmSel').value,sk:$('scrSel').value,sch:sch,dia:dia,s1:s1,foc:g.dispFoc,targetDShov:targetDShov,resMin:$('outMin').textContent,resSec:$('outSec').textContent,desc:dev.name+' • S_рад='+g.srad.toFixed(1)+'мм • D='+targetDShov.toFixed(2)});
+      save(); renderJoints(); $('jName').value=''; $('saveBox').classList.add('hidden'); return toast('Стык сохранён');
+    }
+    if(t.id==='clearJointsBtn'){ joints=[]; save(); renderJoints(); return toast('Стыки удалены'); }
+    if(t.hasAttribute('data-loadj')){
+      var j = joints[+t.getAttribute('data-loadj')]; if(!j) return;
+      $('devSel').value=j.devId; $('kvNum').value=j.kv; $('maNum').value=j.ma; $('filmSel').value=j.fk; $('scrSel').value=j.sk;
+      $('schSel').value=j.sch; $('diaNum').value=j.dia; $('s1Num').value=j.s1; $('focNum').value=j.foc;
+      if(j.targetDShov) setTargetD(j.targetDShov, true);
+      onSchChange(); setTab('calc'); return toast('Загружен: '+j.name);
+    }
+    if(t.hasAttribute('data-delj')){ joints.splice(+t.getAttribute('data-delj'),1); save(); renderJoints(); return toast('Удалено'); }
+
+    if(t.id==='applyCal'){
+      var calDev = getDev($('calDevSel').value), calSch = $('calSch').value, calDia = +$('calDia').value||0, calFoc = +$('calFoc').value||600;
+      var actS = +$('calThick').value||8, actT = +$('calTime').value||67;
+      var d2 = parseFloat($('calD2').value)||0, d4 = parseFloat($('calD4').value)||0, dSh = parseFloat($('calDshov').value)||0, dOk = parseFloat($('calDokolo').value)||0;
+      var calKv = +$('calKv').value||calDev.kv, calMa = +$('calMa').value||calDev.ma, fk = $('filmSel').value, sk = $('scrSel').value, gamma = GAMMA[fk]||3.85;
+      if(!actS||!actT||!dSh) return toast('Укажите толщину, время и D шва');
+      if(d2<=0 && dOk<=0) return toast('Введите D эталона 2 мм или D околошовной');
+      var reinfMm = calcReinfMm(dSh, d2, d4, dOk, gamma);
+      var g = geom(calSch, calDia, actS, reinfMm, calFoc, calDev.out||70);
+      var newCal = Math.max(0.1, Math.min(10, actT / calcSec(calDev, calKv, calMa, g.effFoc, g.srad, fk, sk, dSh, 1.0)));
+      var saved = setCal(calDev.id, +newCal.toFixed(3), +reinfMm.toFixed(1), {kv:calKv,ma:calMa,sch:calSch,dia:calDia,s1:actS,foc:calFoc,fk:fk,sk:sk,targetDShov:dSh,dOkolo:dOk});
+      tempFactor = 1.0;
+      var st = $('calStNorm');
+      st.className = (dSh>=1.5&&dSh<=4.0) ? 'st ok' : 'st er';
+      st.textContent = '✓ Аппарат «'+calDev.name+'» откалиброван: ×'+saved.cal.toFixed(2);
+      $('resTargetDShov').textContent = 'D = '+dSh.toFixed(2); $('resShovThickVal').textContent = saved.reinf.toFixed(1)+' мм';
+      $('resNewCal').textContent = '×'+saved.cal.toFixed(3); $('calResultBox').style.display = 'block';
+      setTargetD(dSh, true); save(); renderCalList(); update(); return toast('Калибровка сохранена');
+    }
+
+    if(t.hasAttribute('data-loadcal')){
+      var c = calibrations[+t.getAttribute('data-loadcal')]; if(!c) return;
+      $('devSel').value = c.devId; var d = getDev();
+      $('kvNum').value = c.kv!=null?c.kv:d.kv; $('maNum').value = c.ma!=null?c.ma:d.ma;
+      if(c.targetDShov) setTargetD(c.targetDShov, true);
+      onSchChange(); setTab('calc'); return toast('Выбран: '+d.name);
+    }
+    if(t.hasAttribute('data-applycal')){
+      var cA = calibrations[+t.getAttribute('data-applycal')]; if(!cA) return;
+      setCal(getDev().id, cA.cal, cA.reinf, {kv:+$('kvNum').value,ma:+$('maNum').value,sch:$('schSel').value,dia:+$('diaNum').value||219,s1:+$('s1Num').value,foc:+$('focNum').value,fk:$('filmSel').value,sk:$('scrSel').value,targetDShov:targetDShov,dOkolo:cA.dOkolo});
+      save(); renderCalList(); update(); return toast('Скопировано на текущий аппарат');
+    }
+    if(t.hasAttribute('data-delcal')){ calibrations.splice(+t.getAttribute('data-delcal'),1); save(); renderCalList(); update(); return toast('Удалено'); }
+    if(t.id==='clearAllCalBtn'){ calibrations=[]; save(); renderCalList(); update(); return toast('Все калибровки сброшены'); }
+  });
+
+  $('importFile').addEventListener('change', function(){
+    if(this.files && this.files[0]) importData(this.files[0]);
+    this.value = '';
+  });
+
+  $('devSel').addEventListener('change', function(){ var d=getDev(); if(d.type!=='imp'){ $('kvNum').value=d.kv; $('maNum').value=d.ma; } tempFactor = 1.0; update(); });
+  $('schSel').addEventListener('change', onSchChange);
+  $('calSch').addEventListener('change', function(){ var v=this.value; $('calDiaBox').style.display=v==='1w'?'none':'block'; $('calFocBox').style.display=(v==='1w'||v==='2w_man')?'block':'none'; });
+  $('dSchSel').addEventListener('change', function(){ var v=this.value; $('dDiaBox').style.display=v==='1w'?'none':'block'; $('dFocBox').classList.toggle('hidden',v==='2w'||v==='1w_tube'); updateDoseTab(); });
+  $('targetDRange').addEventListener('input', function(){ setTargetD(parseFloat(this.value), true); });
+  ['kvNum','maNum','s1Num','focNum','diaNum'].forEach(function(id){ $(id).addEventListener('input', function(){ if(id==='diaNum'&&$('schSel').value==='2w_close') $('focNum').value=this.value; update(); }); });
+  ['filmSel','scrSel'].forEach(function(id){ $(id).addEventListener('change', function(){ if(id==='filmSel'){ $('fitGamma').value = GAMMA[this.value] || 3.85; $('factGamma').value = GAMMA[this.value] || 3.85; } update(); }); });
+  $('chkTime').addEventListener('input', function(){ userTouchedChk=true; updateChk(); });
+  ['dTime','dMr','dThick','dDia','dKv','dMa','dFoc','factT1','factD1','factD2','fitT1','fitD1','fitD2'].forEach(function(id){ $(id).addEventListener('input', function(){ if(id.indexOf('fact')===0) updateDoseTab(); else if(id.indexOf('fit')===0) recalcFit(); }); });
+  ['filmHave','filmOverlap'].forEach(function(id){ $(id).addEventListener('input', updateFilmTab); });
+
+  function bindMin(secId, minId, cb){
+    $(secId).addEventListener('input', function(){ var v=parseFloat(this.value)||0; if(document.activeElement!==$(minId)) $(minId).value=v>0?(v/60).toFixed(2):''; if(cb)cb(); });
+    $(minId).addEventListener('input', function(){ var v=parseFloat(this.value)||0; if(document.activeElement!==$(secId)) $(secId).value=v>0?(v*60).toFixed(1):''; if(cb)cb(); });
+  }
+  bindMin('dTime','dTimeMin',updateDoseTab);
+  bindMin('factT1','factT1Min',updateDoseTab);
+  bindMin('fitT1','fitT1Min',recalcFit);
+  bindMin('calTime','calTimeMin',null);
+
+  renderDevs(); renderDevList(); setTargetD(targetDShov, true); onSchChange(); renderCalList(); update(); updateDoseTab(); recalcFit();
+  $('fitGamma').value = GAMMA[$('filmSel').value] || 3.85;
+  $('factGamma').value = GAMMA[$('filmSel').value] || 3.85;
+  updateBackupInfo();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initRKApp); else initRKApp();
+</script>
+</body>
+</html>
